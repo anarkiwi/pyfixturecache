@@ -1,0 +1,35 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ['3.12', '3.13', '3.14']
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install -e '.[dev]'
+      - run: black --check src tests
+      - run: pylint src tests
+      - run: pysayme check
+      - run: pytest -n auto -p no:pysayme --cov=fixturecache --cov=fixturecache_pytest --cov-report=term-missing --cov-fail-under=86
+      - run: python -m build && twine check --strict dist/*
+      - name: Prepare local fixture
+        run: |
+          fixturecache add fixtures.toml --id sample --file LICENSE
+          mkdir samples && cp LICENSE samples/renamed
+          echo "FIXTURECACHE_SOURCES=$PWD/samples" >> "$GITHUB_ENV"
+          echo "FIXTURECACHE_OFFLINE=1" >> "$GITHUB_ENV"
+      - uses: ./
+        with:
+          directory: .smoke
+      - run: fixturecache verify fixtures.toml
