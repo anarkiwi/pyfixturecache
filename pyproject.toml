@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pyfixturecache"
+version = "0.1.0"
+description = "Verified test fixtures from local trees, archives and HTTP mirrors"
+requires-python = ">=3.12"
+license = "Apache-2.0"
+readme = "README.md"
+dependencies = ["tqdm>=4.66", "tomli-w>=1", "filelock>=3.16"]
+
+[project.urls]
+Repository = "https://github.com/anarkiwi/pyfixturecache"
+
+[project.optional-dependencies]
+dev = ["black", "pylint", "pytest", "pytest-cov", "pytest-xdist", "pysayme>=0.6", "build", "twine"]
+
+[project.scripts]
+fixturecache = "fixturecache.cli:main"
+
+[project.entry-points.pytest11]
+fixturecache = "fixturecache_pytest"
+
+[tool.pysayme]
+roots = ["src", "tests"]
+behaviour = true
+
+[tool.pylint.main]
+disable = "all"
+enable = ["redefined-builtin", "unused-import", "unused-argument", "cell-var-from-loop", "unused-variable", "unbalanced-tuple-unpacking", "stop-iteration-return", "reimported", "dangerous-default-value", "pointless-statement", "using-constant-test", "raise-missing-from"]
+
+[tool.setuptools]
+py-modules = ["fixturecache_pytest"]
+
+[tool.setuptools.packages.find]
+where = ["src"]

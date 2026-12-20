@@ -1,0 +1,30 @@
+name: Verified fixture cache
+description: Restore fixture objects and optionally fetch pinned files with an installed fixturecache CLI
+inputs:
+  manifest:
+    description: Path to the fixture manifest
+    default: fixtures.toml
+  fetch:
+    description: Resolve missing fixtures after restore
+    default: 'true'
+  directory:
+    description: Cache directory relative to the workspace
+    default: .fixturecache
+runs:
+  using: composite
+  steps:
+    - uses: actions/cache@v6
+      with:
+        path: ${{ inputs.directory }}/objects
+        key: pyfixturecache-v1-${{ hashFiles(inputs.manifest) }}
+        restore-keys: pyfixturecache-v1-
+    - shell: bash
+      env:
+        FIXTURECACHE_DIR: ${{ inputs.directory }}
+        MANIFEST: ${{ inputs.manifest }}
+        FETCH: ${{ inputs.fetch }}
+      run: |
+        echo "FIXTURECACHE_DIR=$FIXTURECACHE_DIR" >> "$GITHUB_ENV"
+        if [[ "$FETCH" == true ]]; then
+          fixturecache fetch "$MANIFEST"
+        fi
