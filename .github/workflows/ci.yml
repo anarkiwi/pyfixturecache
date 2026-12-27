@@ -20,6 +20,11 @@ jobs:
       - run: pip install -e '.[dev]'
       - run: black --check src tests
       - run: pylint src tests
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/pysayme
+          key: pysayme-${{ runner.os }}-${{ matrix.python }}-${{ hashFiles('pyproject.toml') }}
+          restore-keys: pysayme-${{ runner.os }}-${{ matrix.python }}-
       - run: pysayme check
       - run: pytest -n auto -p no:pysayme --cov=fixturecache --cov=fixturecache_pytest --cov-report=term-missing --cov-fail-under=86
       - run: python -m build && twine check --strict dist/*
